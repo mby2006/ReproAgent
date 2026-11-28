@@ -1,0 +1,7 @@
+# Every committed blob in this repository is LF-only. Without this file,
+# core.autocrlf=true re-materializes the working tree as CRLF on Windows, and
+# the gates that compare served bytes against SHA-256 manifests and the deploy
+# migration mirror then fail on bytes that were never committed.
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

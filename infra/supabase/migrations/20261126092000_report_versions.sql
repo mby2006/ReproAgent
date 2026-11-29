@@ -90,7 +90,7 @@ returns table (
 )
 language plpgsql
 security invoker
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_attempt integer;

@@ -7,7 +7,11 @@ from reproagent_agent.main import create_app
 
 @pytest.fixture
 def client():
-    settings = AgentSettings(runner_base_url="http://runner.test", _env_file=None)
+    settings = AgentSettings(
+        runner_base_url="http://runner.test",
+        qwen_api_key="",
+        _env_file=None,
+    )
     with TestClient(create_app(settings)) as test_client:
         yield test_client
 

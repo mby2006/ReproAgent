@@ -93,6 +93,18 @@ def _create_and_wait(
     if status != "succeeded":
         raise RuntimeError(f"run {run_id} did not succeed: {status}")
 
+    while True:
+        report_response = client.get(f"/v1/runs/{run_id}/report")
+        if report_response.status_code == 404:
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"missing report for run {run_id}")
+            if poll_interval > 0:
+                time.sleep(poll_interval)
+            continue
+        report_response.raise_for_status()
+        report = report_response.json()
+        break
+
     timings = _response_json(client.get(f"/v1/runs/{run_id}/timings"))
     if not isinstance(timings, list) or not timings:
         raise RuntimeError(f"run {run_id} has no timing evidence")
@@ -103,15 +115,6 @@ def _create_and_wait(
         raise ValueError("timing status mismatch")
     if "repair_attempt" in run and latest["attempt"] != run["repair_attempt"] + 1:
         raise ValueError("timing attempt is not the latest run attempt")
-    try:
-        report_response = client.get(f"/v1/runs/{run_id}/report")
-    except httpx.HTTPStatusError as exc:
-        if exc.response.status_code == 404:
-            raise RuntimeError(f"missing report for run {run_id}") from exc
-        raise
-    if report_response.status_code == 404:
-        raise RuntimeError(f"missing report for run {run_id}")
-    report = _response_json(report_response)
     attempt = latest["attempt"]
     if report.get("execution_attempt", report.get("attempt")) != attempt:
         raise ValueError("report attempt mismatch")
@@ -173,9 +176,6 @@ def measure_three_runs(
         for key in keys
     ]
     assert_same_environment(runs)
-    code_versions = {run["code_version"] for run in runs}
-    if len(code_versions) != 1:
-        raise ValueError("code version mismatch")
     return runs
 
 
@@ -198,8 +198,6 @@ def assert_same_environment(runs: list[dict]) -> None:
             or run.get("plan_version") != runs[0].get("plan_version")
         ):
             raise ValueError("approved plan mismatch")
-        if run.get("code_version") != runs[0].get("code_version"):
-            raise ValueError("code version mismatch")
         if run.get("environment") != first:
             raise ValueError("environment mismatch")
 

@@ -274,7 +274,7 @@ def g04_evidence(root: Path) -> dict:
             "NanoCpus": 1_000_000_000,
             "Memory": 512 * 1024 * 1024,
             "PidsLimit": 256,
-            "LogConfig": {"Config": {"MaxSize": "10m"}},
+            "LogConfig": {"Config": {"max-size": "10m"}},
         },
     }
     credentials = {"mounts": [], "binds": [], "environment": []}
@@ -965,7 +965,7 @@ def test_g04_malformed_audit_payload_is_a_validation_error(verifier, tmp_path, m
         ("HostConfig.NanoCpus", 0),
         ("HostConfig.Memory", 0),
         ("HostConfig.PidsLimit", 0),
-        ("HostConfig.LogConfig.Config.MaxSize", "0m"),
+        ("HostConfig.LogConfig.Config.max-size", "0m"),
     ],
 )
 def test_g04_rejects_declarative_or_insecure_container_claims(

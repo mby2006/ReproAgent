@@ -21,8 +21,4 @@ grant select on public.reproduction_reports to service_role;
 grant select on public.execution_artifacts to service_role;
 grant select, update on public.workflows to service_role;
 grant select on public.agent_traces to service_role;
-grant insert, update on public.job_outbox to service_role;
-
--- Supabase enables this by default. Stock Postgres templates do not; without
--- RLS the per-user paper policies (and the default-deny runs bucket) are inert.
-alter table storage.objects enable row level security;
+grant select, insert, update on public.job_outbox to service_role;

@@ -348,7 +348,7 @@ create or replace function public.execution_attempt_request_id(
 returns uuid
 language sql
 immutable strict parallel safe
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
   select (
     substr(v.hash, 1, 8) || '-' ||

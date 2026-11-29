@@ -644,7 +644,7 @@ def _validate_container_inspect(payload: Any, field: str) -> None:
     _positive_int(host.get("PidsLimit"), f"{field}.HostConfig.PidsLimit")
     log_config = _mapping(host.get("LogConfig"), f"{field}.HostConfig.LogConfig")
     log_options = _mapping(log_config.get("Config"), f"{field}.HostConfig.LogConfig.Config")
-    _positive_log_size(log_options.get("MaxSize"), f"{field}.HostConfig.LogConfig.Config.MaxSize")
+    _positive_log_size(log_options.get("max-size"), f"{field}.HostConfig.LogConfig.Config.max-size")
 
 
 def _validate_host_credentials(payload: dict, field: str) -> None:

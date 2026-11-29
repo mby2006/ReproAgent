@@ -40,9 +40,9 @@ def database():
                 for migration in MIGRATIONS:
                     connection.execute(migration.read_text(encoding="utf-8"))
                 # Stock Postgres templates do not include Supabase's default
-                # application-role grants. Reproduce only the privileges needed
-                # to exercise RLS (rather than mistaking permission errors for
-                # ownership denial) in this disposable database.
+                # Storage RLS or application-role grants. Reproduce both so an
+                # ungoverned table is not mistaken for an authorization success.
+                connection.execute("alter table storage.objects enable row level security")
                 connection.execute(
                     "grant select on public.projects, public.papers, "
                     "public.reproduction_specs, public.experiments, "

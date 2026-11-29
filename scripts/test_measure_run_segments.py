@@ -75,13 +75,17 @@ def sample_runs():
 
 
 class FakeMeasurementServer:
-    def __init__(self, *, missing_report=False, never_terminal=False):
+    def __init__(self, *, missing_report=False, delayed_report=False,
+                 never_terminal=False, increment_code_version=False):
         self.missing_report = missing_report
+        self.delayed_report = delayed_report
         self.never_terminal = never_terminal
+        self.increment_code_version = increment_code_version
         self.requests = []
         self.keys = []
         self.run_ids = []
         self.polls = {}
+        self.report_polls = {}
         self.active_run = None
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
@@ -128,7 +132,12 @@ class FakeMeasurementServer:
             if path.endswith("/report"):
                 if self.missing_report:
                     return httpx.Response(404, json={"detail": "missing"})
+                if self.delayed_report:
+                    self.report_polls[run_id] = self.report_polls.get(run_id, 0) + 1
+                    if self.report_polls[run_id] == 1:
+                        return httpx.Response(404, json={"detail": "missing"})
                 index = self.run_ids.index(run_id)
+                code_version = index + 1 if self.increment_code_version else 1
                 body = {
                     "id": str(UUID(int=300 + index)),
                     "run_id": run_id,
@@ -142,7 +151,7 @@ class FakeMeasurementServer:
                             "experiment_id": "experiment-1",
                             "plan_id": str(UUID(int=20)),
                             "plan_version": 1,
-                            "code_version": 1,
+                            "code_version": code_version,
                             "code_hash": "code-v1",
                             "execution_attempt": 2,
                         }
@@ -153,12 +162,13 @@ class FakeMeasurementServer:
                 return httpx.Response(200, json=body)
             self.polls[run_id] += 1
             status = "queued" if self.never_terminal or self.polls[run_id] == 1 else "succeeded"
+            run_index = self.run_ids.index(run_id)
             return httpx.Response(200, json={
                 "id": run_id,
                 "experiment_id": "experiment-1",
                 "plan_id": str(UUID(int=20)),
                 "plan_version": 1,
-                "code_version": 1,
+                "code_version": run_index + 1 if self.increment_code_version else 1,
                 "status": status,
                 "repair_attempt": 1,
             })
@@ -231,7 +241,28 @@ def test_measurement_requires_a_report():
     server = FakeMeasurementServer(missing_report=True)
     with fake_client(server) as client:
         with pytest.raises(RuntimeError, match="missing report"):
-            measurement.measure_three_runs(client, "experiment-1", timeout=10, poll_interval=0)
+            measurement.measure_three_runs(client, "experiment-1", timeout=0.1, poll_interval=0)
+
+
+def test_measurement_polls_until_the_workflow_appends_a_report():
+    measurement = load_measurement()
+    server = FakeMeasurementServer(delayed_report=True)
+    with fake_client(server) as client:
+        runs = measurement.measure_three_runs(client, "experiment-1", timeout=10, poll_interval=0)
+
+    assert len(runs) == 3
+    assert all(run["report"]["version"] == 1 for run in runs)
+    assert sum(server.report_polls.values()) == 6
+
+
+def test_measurement_compares_code_hash_not_incrementing_code_record():
+    measurement = load_measurement()
+    server = FakeMeasurementServer(increment_code_version=True)
+    with fake_client(server) as client:
+        runs = measurement.measure_three_runs(client, "experiment-1", timeout=10, poll_interval=0)
+
+    assert [run["code_version"] for run in runs] == [1, 2, 3]
+    assert len({run["environment"]["code_hash"] for run in runs}) == 1
 
 
 @pytest.mark.parametrize("value", [None, -1, float("inf"), float("nan")])

@@ -11,8 +11,6 @@ FROM ${PYTHON_IMAGE}
 
 ARG PYPI_INDEX=https://pypi.org/simple
 ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
-ARG DATASET_FINGERPRINT=""
-ARG PYTHON_VERSION=""
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -45,6 +43,10 @@ RUN groupadd -g 1000 runner && useradd -u 1000 -g 1000 -m runner
 
 USER 1000:1000
 WORKDIR /work/code
+
+# Keep audit args after all RUN steps so the labeling pass reuses dependency layers.
+ARG DATASET_FINGERPRINT=""
+ARG PYTHON_VERSION=""
 
 LABEL reproagent.python_version=${PYTHON_VERSION} \
       reproagent.dataset_fingerprint=${DATASET_FINGERPRINT} \

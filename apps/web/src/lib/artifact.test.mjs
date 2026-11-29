@@ -142,18 +142,17 @@ async function readBuiltPage(name) {
   }
 }
 
-test("static papers route does not mount the authenticated workbench gate", async (t) => {
+test("static papers route mounts the authenticated workbench, not the read-only archive", async (t) => {
   const html = await readBuiltPage("papers.html");
   if (!html) return t.skip("out/papers.html missing — run pnpm build:static first");
-  assert.doesNotMatch(html, /登录后运行自己的实验/);
-  assert.match(html, /公开归档可直接浏览/);
-  assert.match(html, /examples\/lenet-mnist\.html/);
+  assert.doesNotMatch(html, /公开归档可直接浏览/);
+  assert.match(html, /加载中/);
 });
 
 test("static archive page is guest-verifiable without any session code", async (t) => {
   const html = await readBuiltPage("examples/lenet-mnist.html");
   if (!html) return t.skip("out/examples/lenet-mnist.html missing — run pnpm build:static first");
-  assert.doesNotMatch(html, /登录后运行自己的实验/);
+  assert.match(html, /登录后运行自己的实验/);
   assert.doesNotMatch(html, /getSession/);
   assert.match(html, /01993dd36ff17102/);
   assert.match(html, /缩放版/);
@@ -163,9 +162,9 @@ test("static archive page is guest-verifiable without any session code", async (
   assert.match(html, /两者不是同一概念/);
 });
 
-test("static homepage CTA is scoped to the LeNet-5 x MNIST run", async (t) => {
+test("static homepage exposes both public-example and upload entries", async (t) => {
   const html = await readBuiltPage("index.html");
   if (!html) return t.skip("out/index.html missing — run pnpm build:static first");
-  assert.doesNotMatch(html, /登录后运行自己的实验/);
   assert.match(html, /运行 LeNet-5 × MNIST 复现实验/);
+  assert.match(html, /复现自己的论文/);
 });

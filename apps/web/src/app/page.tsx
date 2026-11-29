@@ -30,7 +30,7 @@ export default function Home() {
           <p className="hero-intro">同一张手写数字，你和模型会给出什么答案？从一次 LeNet-5 实验中，了解模型如何学习，再对照论文核查结果。</p>
           <div className="hero-actions">
             <SiteLink className="btn btn-primary" href={example}>运行 LeNet-5 × MNIST 复现实验 <IconArrowRight /></SiteLink>
-            {!isStaticSite && <SiteLink className="text-action" href="/papers">复现自己的论文</SiteLink>}
+            <SiteLink className="text-action" href="/papers">复现自己的论文</SiteLink>
           </div>
         </div>
         <SamplePlate samples={samples} count={predictions.samples.length} />

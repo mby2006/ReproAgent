@@ -3,7 +3,7 @@ import { PredictionReader } from "@/components/PredictionReader";
 import PublicHeader from "@/components/PublicHeader";
 import ParameterTable, { ConditionSummary } from "@/components/ParameterTable";
 import EvidenceIndex from "@/app/experiments/EvidenceIndex";
-import { isStaticSite } from "@/lib/site";
+
 import { selectConditionSummary } from "@/lib/conditions.mjs";
 import { buildPublicEvidenceIndex } from "@/lib/evidence-index.mjs";
 import metrics from "../../../../public/examples/lenet/metrics.json";
@@ -98,7 +98,7 @@ export default function LeNetExample() {
       <div className="flex flex-wrap gap-4">
         <a className="btn btn-primary" download href={assets+"/report.md"}>下载实验报告</a>
         <a className="btn btn-ghost" href={assets+"/manifest.json"}>核查产物指纹</a>
-        {!isStaticSite && <SiteLink className="btn btn-ghost" href="/papers">登录后运行自己的实验</SiteLink>}
+        <SiteLink className="btn btn-ghost" href="/papers">登录后运行自己的实验</SiteLink>
       </div>
     </footer>
   </main></>;

@@ -1,6 +1,5 @@
 import SiteLink from "@/components/SiteLink";
 import { IconPapers, LogoMark } from "./icons";
-import { isStaticSite } from "@/lib/site";
 
 export default function PublicHeader({ example = false }: { example?: boolean }) {
   return <header className="public-header">
@@ -11,7 +10,7 @@ export default function PublicHeader({ example = false }: { example?: boolean })
         <SiteLink href="/" aria-current={example ? undefined : "page"}>首页</SiteLink>
         <SiteLink href="/examples/lenet-mnist" aria-current={example ? "page" : undefined}>公开实验</SiteLink>
       </nav>
-      {!isStaticSite && <SiteLink className="btn btn-ghost public-workspace" href="/papers"><IconPapers />工作台</SiteLink>}
+      <SiteLink className="btn btn-ghost public-workspace" href="/papers"><IconPapers />工作台</SiteLink>
     </div>
   </header>;
 }

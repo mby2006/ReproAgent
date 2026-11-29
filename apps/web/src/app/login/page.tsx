@@ -4,7 +4,7 @@ import SiteLink from "@/components/SiteLink";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconArrowLeft, LogoMark } from "@/components/icons";
-import { demoLogin, isStaticSite, selfServiceAuth } from "@/lib/site";
+import { demoLogin, selfServiceAuth } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 
 type Mode = "signin" | "signup" | "reset" | "update";
@@ -81,11 +81,6 @@ export default function LoginPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (isStaticSite) {
-      setError(null);
-      setNotice("当前为静态演示版，账号与复现工作台需后端服务支持；可先体验公开实验。");
-      return;
-    }
     if (mode === "signin") {
       await signIn(email, password);
       return;
@@ -129,16 +124,10 @@ export default function LoginPage() {
             <h1 className="display text-2xl font-bold">{TITLES[mode]}</h1>
           </div>
 
-          {isStaticSite && (
-            <p className="rounded-lg border border-info/40 bg-info/10 px-3 py-2 text-xs text-info">
-              静态演示版未连接后端服务，登录与工作台暂未开放。
-            </p>
-          )}
-
           {demo && mode === "signin" && (
             <button
               type="button"
-              disabled={busy || isStaticSite}
+              disabled={busy}
               onClick={() => {
                 setEmail(demo.email);
                 setPassword(demo.password);
